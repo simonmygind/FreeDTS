@@ -67,9 +67,13 @@ compile_module() {
 }
 
 # Compile DTS, CNV, and GEN
-compile_module "$SOURCE_DIR" "DTS"
-compile_module "$CONVERT_DIR" "CNV"
-compile_module "$GENERATE_DIR" "GEN"
+#compile_module "$SOURCE_DIR" "DTS"
+#compile_module "$CONVERT_DIR" "CNV"
+#compile_module "$GENERATE_DIR" "GEN"
+cd "dts_src"
+$CXX -c $CXX_FLAGS $OPENMP_FLAG WritevtuFiles.cpp
+cd ..
+$CXX $OPENMP_FLAG -o DTS dts_src/*.o
 
 # Completion message
-echo "All modules compiled successfully. Executables DTS, CNV, and GEN are in the parent directory."
+#echo "All modules compiled successfully. Executables DTS, CNV, and GEN are in the parent directory."

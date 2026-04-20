@@ -200,9 +200,7 @@ MeshBluePrint TSIFile::ReadTSI(std::string filename)
                     INC.vid = vid;
                     binclusion.push_back(INC);
                 }
-
             }
-
         }
         else
         {

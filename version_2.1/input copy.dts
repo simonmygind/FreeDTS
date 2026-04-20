@@ -1,0 +1,29 @@
+Integrator_Type          = MC_Simulation
+Set_Steps                = 1 10000
+Temperature              = 1 0
+Kappa                    = 0 0 0
+VertexArea               = 0 0 0 0
+VertexPositionIntegrator = MetropolisAlgorithmOpenMP 0 0 0.05
+AlexanderMove            = MetropolisAlgorithmOpenMP 0
+InclusionPoseIntegrator = MetropolisAlgorithmOpenMP   1 1 
+;Dynamic_Box              =  IsotropicFrameTensionOpenMP  1  0  XY
+;TotalAreaCoupling        = HarmonicPotential 0 0.34
+;output managment
+VisualizationFormat      = VTUFileFormat VTU_F 2000
+NonbinaryTrajectory      = TSI TrajTSI         0
+TimeSeriesData_Period    = 2000
+Restart_Period           = 2000
+
+INCLUSION
+Define 1 Inclusions
+SRotation Type    K   KG  KP  KL  C0  C0P C0L
+0         Atic2   0   0   0   0   0   0   0   0
+
+GenerateInclusions
+Selection_Type Random
+TypeID     1   
+Density    1
+
+;i   j     ftype  N  A   B 
+Inclusion-Inclusion-Int
+1    1       1    2  0  -10

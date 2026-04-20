@@ -33,17 +33,33 @@ void WritevtuFiles::Write(MeshBluePrint blueprint, std::string Filename)
     std::ofstream Output;
     Output.open(Filename.c_str());
     
-
-    
-    
-    
-    
     Output<<"<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"BigEndian\">"<<"\n";
     Output<<"  <UnstructuredGrid>"<<"\n";
     Output<<"    <Piece NumberOfPoints=\""<<numv<<"\" NumberOfCells=\""<<numtrirep<<"\">"<<"\n";
     Output<<"      <PointData Scalars=\"scalars\">"<<"\n";
-    Output<<"        <DataArray type=\"Float32\" Name=\"inc\" Format=\"ascii\">"<<"\n";
+    
+    Output<<"        <DataArray type=\"Float32\" Name=\"--\" Format=\"ascii\">"<<"\n";
+    for (int i = 0; i <numv; i++){
+        Output << "          0"<<"\n";
+    }
+    Output<<"        </DataArray>" << "\n";
 
+    for (int i =0; i < numv; i++){
+        std::cout << binclusion[i].vid << "\n";
+    }
+
+    Output<<"        <DataArray type=\"Float32\" Name=\"Atic2\" Format=\"ascii\">"<<"\n";
+    for (std::vector<Inclusion_Map>::iterator it = binclusion.begin() ; it != binclusion.end(); ++it){
+        if (it->id == 1){
+            Output<<"          1\n";
+        }
+        else{
+            Output<<"          0\n";
+        }
+    }
+
+
+    Output<<"        <DataArray type=\"Float32\" Name=\"inc\" Format=\"ascii\">"<<"\n";
     
     std::vector<int> vinc;
     for (std::vector<Vertex_Map>::iterator it = bvertex.begin() ; it != bvertex.end(); ++it)

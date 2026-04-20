@@ -34,6 +34,7 @@ void QFile::Write(std::string filename , MeshBluePrint blueprint)
     for (std::vector<Triangle_Map>::iterator it = (blueprint.btriangle).begin() ; it != (blueprint.btriangle).end(); ++it)
         output<<it->id<<"  "<<it->v1<<"   "<<it->v2<<"  "<<it->v3<<"  0  "<<std::endl;
     
+
     output.close();
 }
 MeshBluePrint QFile::Read(std::string filename)

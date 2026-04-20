@@ -32,24 +32,78 @@ void WritevtuFiles::WriteInclusion(std::string id, const std::vector<vertex *>  
     (*Output)<<std::fixed;
     (*Output)<<std::setprecision( Precision );
     *Output<<"        <DataArray type=\"Float32\" Name=\""<<id<<"\"  NumberOfComponents=\"3\" Format=\"ascii\">"<<"\n";
-    
    // std::vector<vertex *>  all_ver = m_pState->GetMesh()->GetActiveV();
     for (std::vector<vertex*>::const_iterator itr = all_ver.begin() ; itr != all_ver.end(); ++itr)
     {
         if((*itr)->VertexOwnInclusion()){
-            
             Vec3D direction = (*itr)->GetInclusion()->GetLDirection();
             direction=((*itr)->GetL2GTransferMatrix())*direction;
             
-            *Output<<"  "<<direction(0)<<"      "<<direction(1)<<"      "<<direction(2)<<"\n";
+            *Output<<"          "<<direction(0)<<"      "<<direction(1)<<"      "<<direction(2)<<"\n";
         }
         else
         *Output<<"  "<<cc<<"    "<<cc<<"    "<<cc<<"\n";
     }
     *Output<<"        </DataArray>"<<"\n";
-    
-}
+    /*
+    *Output<<"         <DataArray type=\"Float32\" Name=\""<<"Q"<<"\"  NumberOfComponents=\"3\" Format=\"ascii\">"<<"\n";
+    double theta, Im, Re;
+    for (std::vector<vertex*>::const_iterator itr = all_ver.begin() ; itr != all_ver.end(); ++itr)
+    {
+        //std::cout << "inclusion id = "<< ((*itr)->GetInclusion()->GetInclusionType())->ITid << "\n";
+        if((*itr)->VertexOwnInclusion()){
+            //x = (*itr)->GetInclusion()->GetLDirection()(0);
+            //y = (*itr)->GetInclusion()->GetLDirection()(1);
+            Vec3D direction = (*itr)->GetInclusion()->GetLDirection();
+            theta = std::atan2(direction(1),direction(0));
+            Re = std::cos(2*theta); 
+            Im = std::sin(2*theta);
+            direction(0) = Re; direction(1)= Im;
+            direction=((*itr)->GetL2GTransferMatrix())*direction;
+            *Output<<"          "<<direction(0)<<"      "<<direction(1)<<"      "<<direction(2)<<"\n";
+        }
+        else
+            *Output<<"  "<<cc<<"    "<<cc<<"    "<<cc<<"\n";
+    }
+    *Output<<"        </DataArray>"<<"\n";
 
+    *Output<<"         <DataArray type=\"Float32\" Name=\""<<id<<"T_0"<<"\"  NumberOfComponents=\"3\" Format=\"ascii\">"<<"\n";
+
+    for (std::vector<vertex*>::const_iterator itr = all_ver.begin() ; itr != all_ver.end(); ++itr)
+    {
+        //std::cout << "inclusion id = "<< ((*itr)->GetInclusion()->GetInclusionType())->ITid << "\n";
+        if((*itr)->VertexOwnInclusion()){
+            //x = (*itr)->GetInclusion()->GetLDirection()(0);
+            //y = (*itr)->GetInclusion()->GetLDirection()(1);
+            Vec3D direction = (*itr)->GetInclusion()->GetLDirection();
+            direction(0) = 1; direction(1)= 0; direction(2) = 0;
+            direction=((*itr)->GetL2GTransferMatrix())*direction;
+            *Output<<"          "<<direction(0)<<"      "<<direction(1)<<"      "<<direction(2)<<"\n";
+        }
+        else
+            *Output<<"  "<<cc<<"    "<<cc<<"    "<<cc<<"\n";
+    }
+    *Output<<"        </DataArray>"<<"\n";
+
+    *Output<<"         <DataArray type=\"Float32\" Name=\""<<id<<"T_1"<<"\"  NumberOfComponents=\"3\" Format=\"ascii\">"<<"\n";
+
+    for (std::vector<vertex*>::const_iterator itr = all_ver.begin() ; itr != all_ver.end(); ++itr)
+    {
+        //std::cout << "inclusion id = "<< ((*itr)->GetInclusion()->GetInclusionType())->ITid << "\n";
+        if((*itr)->VertexOwnInclusion()){
+            //x = (*itr)->GetInclusion()->GetLDirection()(0);
+            //y = (*itr)->GetInclusion()->GetLDirection()(1);
+            Vec3D direction;
+            direction(0) = 0; direction(1)= 1; direction(2) = 0;
+            direction=((*itr)->GetL2GTransferMatrix())*direction;
+            *Output<<"          "<<direction(0)<<"      "<<direction(1)<<"      "<<direction(2)<<"\n";
+        }
+        else
+            *Output<<"  "<<cc<<"    "<<cc<<"    "<<cc<<"\n";
+    }
+    *Output<<"        </DataArray>"<<"\n";
+    */
+}
 bool WritevtuFiles::WriteVectorFields(const std::vector<vertex *> &all_ver, std::ofstream *Output) {
     /*
      * @brief Write vector fields to a VTU file.
@@ -102,7 +156,7 @@ bool WritevtuFiles::WriteAFrame(int step){
         return false;
     }
     int file_index = step/m_Period;
-    std::string Filename = "./"+m_FolderName+"/conf"+Nfunction::Int_to_String(file_index)+".vtu";
+    std::string Filename = "./"+m_FolderName+"/conf_"+Nfunction::Int_to_String(file_index)+".vtu";
     
     std::ofstream Output;
     Output.open(Filename.c_str());
@@ -155,6 +209,7 @@ bool WritevtuFiles::WriteAFrame(int step){
         inctype.push_back((*it)->ITName);
     }
 
+    //std::cout << (m_pState->GetMesh())->GetInclusionType()[0]->ITName << "\n";
         
     for (int n=0;n<inctypeid.size();n++) {
     Output<<"        <DataArray type=\"Float32\" Name=\""<<inctype[n]<<"\" Format=\"ascii\">"<<"\n";
@@ -181,9 +236,76 @@ bool WritevtuFiles::WriteAFrame(int step){
         Output<<"          "<<(*it)->GetGroup()<<"\n";
 
     }
-     Output<<"        </DataArray>"<<"\n";
-     WriteInclusion("dir", all_ver, &Output);
     
+    Output<<"        </DataArray>"<<"\n";
+    WriteInclusion("dir", all_ver, &Output);
+
+    Output<<"         <DataArray type=\"Float32\" Name=\""<<"Winding Number"<<"\"  NumberOfComponents=\"1\" Format=\"ascii\">"<<"\n";
+    int p = 3;
+    double period = (2.0 * M_PI) / (double)(p);
+    std::vector<double> WindingNumber;
+    for (std::vector<vertex *>::iterator v1 = all_ver.begin() ; v1 != all_ver.end(); ++v1){
+        std::vector<vertex *> NeighborVertices = (*v1)->GetVNeighbourVertex();
+        
+        std::vector<double> phi;
+        for (std::vector<vertex *>::iterator v2 = NeighborVertices.begin() ; v2 != NeighborVertices.end(); ++v2) {
+            Vec3D X1 = (*v1)->GetPos();
+            Vec3D X2 = (*v2)->GetPos();
+            Vec3D geodesic_dir = (X2 - X1);
+
+            // --- Project into vi's local frame ---
+            Vec3D y = ((*v1)->GetG2LTransferMatrix()) * geodesic_dir;
+            y(2) = 0;
+            y.normalize();
+            phi.push_back(std::atan2(y(1), y(0)));
+        }
+
+        // Sort according to phi
+        std::vector<int> order(phi.size());
+        std::iota(order.begin(), order.end(), 0);
+        std::sort(order.begin(), order.end(), [&](int a, int b){
+            return phi[a] < phi[b];
+        });
+
+
+        double w = 0;
+        for (int i = 0; i < NeighborVertices.size(); i++){
+            int a = order[i];
+            int b = order[(i + 1) % order.size()];
+            Vec3D X1 = (NeighborVertices[a])->GetPos();
+            Vec3D X2 = (NeighborVertices[b])->GetPos();
+            Vec3D geodesic_dir = (X2 - X1);
+
+            Vec3D y1=((NeighborVertices[a])->GetG2LTransferMatrix())*geodesic_dir;
+            y1(2)=0;
+            y1.normalize();
+            Vec3D y2=((NeighborVertices[b])->GetG2LTransferMatrix())*geodesic_dir;
+            y2(2)=0;
+            y2.normalize();
+            Vec3D n(0,0,1);
+            Vec3D d1 = ((NeighborVertices[a])->GetInclusion())->GetLDirection();
+            Vec3D d2 = ((NeighborVertices[b])->GetInclusion())->GetLDirection();
+            double cos1 = y1.dot(y1,d1);
+            double sin1 = n.dot(n*y1,d1);
+            double cos2 = y1.dot(y2,d2);
+            double sin2 = n.dot(n*y2,d2);
+    
+            // Compute geodesic angular difference (theta)
+            double cos_diff = cos1 * cos2 + sin1 * sin2;
+            double sin_diff = sin2 * cos1 - cos2 * sin1;
+            double theta = atan2(sin_diff,cos_diff);
+
+            // wrap around p-atic symmetry and sum up winding
+            w += std::atan2(std::sin(p * theta), std::cos(p * theta)) / p;
+        }
+        w /= (2.0 * M_PI);
+        //std::cout << w << "\n";
+        Output<<"          "<<w<<"\n";
+        WindingNumber.push_back(w);
+    }
+    Output<<"        </DataArray>"<<"\n";
+
+
     WriteVectorFields(all_ver, &Output);
     
     for (int n=0; n<m_AllVectors.size();n++){

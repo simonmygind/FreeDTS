@@ -24,7 +24,7 @@ public:
     bool WriteAFrame(int step);
     bool OpenFolder();
     inline  std::string GetDerivedDefaultReadName()  {return "VTUFileFormat";}
-     inline  static std::string GetDefaultReadName()   {return "VTUFileFormat";}
+    inline  static std::string GetDefaultReadName()   {return "VTUFileFormat";}
     std::string CurrentState();
     bool AddVector(const std::string &name, const std::vector<Vec3D > & vecs);
     bool ClearVector();
